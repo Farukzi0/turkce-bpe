@@ -37,3 +37,19 @@ def birlestir(kelimeler, ikili):
         yeni_kelimeler[tuple(yeni)] = sayi
 
     return yeni_kelimeler    
+def train(metin, birlestirme_sayisi):
+    kelimeler = kelime_sayilari(on_parcalama(metin))                      # 1. Parçala ve say (iki fonksiyonu iç içe kullan)
+    birlestirmeler = []
+
+    for _ in range(birlestirme_sayisi):
+        ikililer = ikilileri_say(kelimeler)                   # 2. İkilileri say
+
+        if not ikililer:                 # Birleştirecek ikili kalmadıysa
+            break
+
+        en_sik = max(ikililer, key=ikililer.get)   # 3. En sık ikiliyi bul
+        kelimeler = birlestir(kelimeler, en_sik)                  # 4a. Birleştir
+        birlestirmeler.append(en_sik)       # 4b. Kaydet
+
+    return birlestirmeler
+    
