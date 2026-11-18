@@ -1,4 +1,4 @@
-from bpe import on_parcalama, kelime_sayilari, train, ikilileri_say, birlestir
+from bpe import on_parcalama, kelime_sayilari, train, ikilileri_say, birlestir, kelimede_birlestir, encode, decode
 def test_basit_cumle_kayipsiz():
     metin = "ev evler evde"
     assert "".join(on_parcalama(metin)) == metin
@@ -52,3 +52,20 @@ def test_train():
         (" ev", "d")
     ]
     assert birlestirmeler == beklenen 
+def test_encode_decode_kayipsiz():
+    birlestirmeler = train("ev ev evler evler evler evlerimiz evde evde", 6)
+
+    metinler = [
+        "ev ev evler evler evler evlerimiz evde evde",
+        "kediler bahçede",
+        "Ağaçlar, ışık ve İstanbul.",
+        "ev  evler\nevde ",
+        "",
+    ]
+
+    for metin in metinler:
+        tokenler = encode(metin, birlestirmeler)                  # metni encode et
+        assert decode(tokenler) == metin             # geri decode et ve karşılaştır
+def test_encode_ornek():
+    birlestirmeler = train("ev ev evler evler evler evlerimiz evde evde", 6)
+    assert encode("ev evler evde", birlestirmeler) == ['ev', ' evler', ' evd', 'e']

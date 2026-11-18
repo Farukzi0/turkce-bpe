@@ -1,5 +1,5 @@
-from bpe import train
+from bpe import encode, decode, train
 
 birlestirmeler = train("ev ev evler evler evler evlerimiz evde evde", 6)
-for sira, ikili in enumerate(birlestirmeler, 1):
-    print(sira, ikili)
+print(encode("ev evler evde", birlestirmeler))
+print(encode(" kediler", birlestirmeler))

@@ -19,24 +19,24 @@ def ikilileri_say(kelimeler):
             sayac[ikili] += sayi 
 
     return sayac
+def kelimede_birlestir(kelime, ikili):
+    yeni_token = ikili[0] + ikili[1]
+    yeni = []
+    i = 0
+    while i < len(kelime):
+        if i < len(kelime) - 1 and kelime[i] == ikili[0] and kelime[i+1] == ikili[1]:
+            yeni.append(yeni_token)
+            i += 2
+        else:
+            yeni.append(kelime[i])
+            i += 1
+    return tuple(yeni)
 def birlestir(kelimeler, ikili):
-    yeni_token = ikili[0] + ikili[1]   # ("e", "v") → "ev"
     yeni_kelimeler = {}
-
     for kelime, sayi in kelimeler.items():
-        yeni = []
-        i = 0
-        while i < len(kelime):
-            # Burada ve bir sonraki konumda aranan ikili mi var?
-            if i < len(kelime) - 1 and (kelime[i], kelime[i + 1]) == ikili:
-                yeni.append(yeni_token)
-                i += 2
-            else:
-                yeni.append(kelime[i])
-                i += 1
-        yeni_kelimeler[tuple(yeni)] = sayi
-
-    return yeni_kelimeler    
+        yeni_kelimeler[kelimede_birlestir(kelime, ikili)] = sayi
+    return yeni_kelimeler
+   
 def train(metin, birlestirme_sayisi):
     kelimeler = kelime_sayilari(on_parcalama(metin))                      # 1. Parçala ve say (iki fonksiyonu iç içe kullan)
     birlestirmeler = []
@@ -52,4 +52,14 @@ def train(metin, birlestirme_sayisi):
         birlestirmeler.append(en_sik)       # 4b. Kaydet
 
     return birlestirmeler
-    
+def decode(tokenler):
+    return "".join(tokenler)
+
+def encode(metin, birlestirmeler):
+    tokenler = []
+    for parca in on_parcalama(metin):
+        kelime = tuple(parca)
+        for ikili in birlestirmeler:
+            kelime = kelimede_birlestir(kelime, ikili)
+        tokenler.extend(kelime)
+    return tokenler   
