@@ -10,3 +10,12 @@ def kelime_sayilari(parcalar):
     for parca, sayi in sayac.items():
         sonuc[tuple(parca)] = sayi
     return sonuc
+def ikilileri_say(kelimeler):
+    sayac = Counter()   # Boş bir sayaç
+
+    for kelime, sayi in kelimeler.items():
+        for i in range(len(kelime) - 1):                 # Kelimedeki her komşu ikili için
+            ikili = (kelime[i], kelime[i+1])  # İkiliyi oluştur
+            sayac[ikili] += sayi 
+
+    return sayac
