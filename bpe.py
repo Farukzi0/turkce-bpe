@@ -19,3 +19,21 @@ def ikilileri_say(kelimeler):
             sayac[ikili] += sayi 
 
     return sayac
+def birlestir(kelimeler, ikili):
+    yeni_token = ikili[0] + ikili[1]   # ("e", "v") → "ev"
+    yeni_kelimeler = {}
+
+    for kelime, sayi in kelimeler.items():
+        yeni = []
+        i = 0
+        while i < len(kelime):
+            # Burada ve bir sonraki konumda aranan ikili mi var?
+            if i < len(kelime) - 1 and (kelime[i], kelime[i + 1]) == ikili:
+                yeni.append(yeni_token)
+                i += 2
+            else:
+                yeni.append(kelime[i])
+                i += 1
+        yeni_kelimeler[tuple(yeni)] = sayi
+
+    return yeni_kelimeler    

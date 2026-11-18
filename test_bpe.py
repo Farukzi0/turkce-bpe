@@ -1,4 +1,4 @@
-from bpe import on_parcalama, kelime_sayilari, ikilileri_say
+from bpe import on_parcalama, kelime_sayilari, ikilileri_say, birlestir
 def test_basit_cumle_kayipsiz():
     metin = "ev evler evde"
     assert "".join(on_parcalama(metin)) == metin
@@ -27,3 +27,15 @@ def test_ikilileri_say():
     assert ikililer[("e", "v")] == 8
     assert ikililer[(" ", "e")] == 7
     assert ikililer[("v", "l")] == 4
+
+def test_birlestir_basit():
+    kelimeler = {(" ", "e", "v", "l", "e", "r"): 3}
+    ikili = ("e", "v")
+    beklenen = {(" ", "ev", "l", "e", "r"): 3}
+    assert birlestir(kelimeler, ikili) == beklenen
+
+def test_birlestir_ust_uste_binme():
+    kelimeler = {("a", "a", "a"): 1}
+    ikili = ("a", "a")
+    beklenen = {("aa", "a"): 1}
+    assert birlestir(kelimeler, ikili) == beklenen
