@@ -1,5 +1,6 @@
 import re 
 import json
+import heapq
 from collections import Counter
 from collections import defaultdict
 ON_PARCALAMA_DESENI = re.compile(r" ?\S+|\s+(?!\S)|\s+")
@@ -49,7 +50,7 @@ def train(metin, birlestirme_sayisi):
         if not ikililer:                 # Birleştirecek ikili kalmadıysa
             break
 
-        en_sik = max(ikililer, key=lambda ikili: (ikililer[ikili], ikili))
+        en_sik = min(ikililer, key=lambda ikili: (-ikililer[ikili], ikili))
         kelimeler = birlestir(kelimeler, en_sik)                  # 4a. Birleştir
         birlestirmeler.append(en_sik)       # 4b. Kaydet
 
@@ -68,31 +69,49 @@ def train_hizli(metin, birlestirme_sayisi):
             ikili_sayilari[ikili] += sayilar[idx]
             dizin[ikili].add(idx)
 
+    heap = [(-sayi, ikili) for ikili, sayi in ikili_sayilari.items()]   # YENİ
+    heapq.heapify(heap)                                                  # YENİ
+
     # 2. Birleştirme döngüsü
     birlestirmeler = []
     for _ in range(birlestirme_sayisi):
-        if not ikili_sayilari:
-            break
-        en_sik = max(ikili_sayilari, key=lambda ikili: (ikili_sayilari[ikili], ikili))
+        # En sık ikiliyi heap'ten al                                     # YENİ
+        en_sik = None                                                    # YENİ
+        while heap:                                                      # YENİ
+            negatif_sayi, ikili = heapq.heappop(heap)                    # YENİ
+            if ikili_sayilari.get(ikili, 0) == -negatif_sayi:            # YENİ (1)
+                en_sik = ikili                                           # YENİ
+                break                                                    # YENİ
+        if en_sik is None:                                               # YENİ
+            break                                                        # YENİ
         birlestirmeler.append(en_sik)
 
         # 3. Sadece etkilenen kelimeler
+        degisenler = set()                                               # YENİ
+
         for idx in list(dizin[en_sik]):
             eski = kelimeler[idx]
             sayi = sayilar[idx]
 
             for ikili in zip(eski, eski[1:]):
-                ikili_sayilari[ikili] -= sayi      # (1)
+                ikili_sayilari[ikili] -= sayi
                 if ikili_sayilari[ikili] == 0:
                     del ikili_sayilari[ikili]
-                dizin[ikili].discard(idx)                # (2)
+                dizin[ikili].discard(idx)
+                degisenler.add(ikili)                                    # YENİ
 
-            yeni = kelimede_birlestir(eski, en_sik)                          # (3)
+            yeni = kelimede_birlestir(eski, en_sik)
             kelimeler[idx] = yeni
 
             for ikili in zip(yeni, yeni[1:]):
-                ikili_sayilari[ikili] += sayi    # (4)
-                dizin[ikili].add(idx)                # (5)
+                ikili_sayilari[ikili] += sayi
+                dizin[ikili].add(idx)
+                degisenler.add(ikili)                                    # YENİ
+
+        # Değişen ikilileri güncel sayılarıyla heap'e ekle               # YENİ
+        for ikili in degisenler:                                         # YENİ
+            if ikili in ikili_sayilari:                                  # YENİ
+                heapq.heappush(heap, (-ikili_sayilari[ikili], ikili))    # YENİ (2)
 
     return birlestirmeler
 def decode(tokenler):
@@ -133,7 +152,7 @@ class Tokenizer:
         self.ters_vocab = {token: numara for numara, token in self.vocab.items()}
 
     def egit(self, metin, birlestirme_sayisi):
-        self.birlestirmeler = train(metin, birlestirme_sayisi)
+        self.birlestirmeler = train_hizli(metin, birlestirme_sayisi)
         self.vocab = vocab_olustur(self.birlestirmeler)
         self.ters_vocab = {token: numara for numara, token in self.vocab.items()}
 

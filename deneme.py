@@ -1,10 +1,10 @@
+import time
 import bpe
 
-birlestirmeler = bpe.train("ev ev evler evler evler evlerimiz evde evde", 6)
-for sira, ikili in enumerate(birlestirmeler, 1):
-    print(sira, ikili)
+with open("wiki_tr.txt", encoding="utf-8") as f:
+    metin = f.read()   # 2 milyon karakterin tamamı
 
+baslangic = time.perf_counter()
 tok = bpe.Tokenizer()
-tok.egit("ev ev evler evler evler evlerimiz evde evde", 6)
-print(bpe.encode("ev evler evde", birlestirmeler))
-print(tok.encode("ev evler evde"))
+tok.birlestirmeler = bpe.train_hizli(metin, 5000)
+print(f"5000 birleştirme: {time.perf_counter() - baslangic:.1f} saniye")

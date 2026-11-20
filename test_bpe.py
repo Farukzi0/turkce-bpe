@@ -54,13 +54,13 @@ def test_train():
     metin = "ev ev evler evler evler evlerimiz evde evde"
     birlestirmeler = train(metin, 6)
     beklenen = [
-     (b'e', b'v'),
+    (b'e', b'v'),
     (b' ', b'ev'),
-    (b'l', b'e'),
-    (b'le', b'r'),
-    (b' ev', b'ler'),
-    (b'd', b'e'),
-   ]
+    (b' ev', b'l'),
+    (b' evl', b'e'),
+    (b' evle', b'r'),
+    (b' ev', b'd'),
+            ]
     assert birlestirmeler == beklenen 
 
 def test_encode_decode_kayipsiz():
@@ -81,14 +81,14 @@ def test_encode_decode_kayipsiz():
         assert decode(tokenler) == metin             # geri decode et ve karşılaştır
 def test_encode_ornek():
     birlestirmeler = train("ev ev evler evler evler evlerimiz evde evde", 6)
-    assert encode("ev evler evde", birlestirmeler) == [b'ev', b' evler', b' ev', b'de']
+    assert encode("ev evler evde", birlestirmeler) == [b'ev', b' evler', b' evd', b'e']
 
 def test_tokenizer_sinifi():
     tok = Tokenizer()
     tok.egit("ev ev evler evler evler evlerimiz evde evde", 6)
 
     # 1. Numaralar doğru mu?
-    assert tok.encode("ev evler evde") == [256, 260, 257, 261]
+    assert tok.encode("ev evler evde") == [256, 260, 261, 101]
 
     # 2. Kayıpsız mı?
     metinler = ["ev evler evde", "Merhaba 😄", "Ağaçlar, ışık ve İstanbul.", ""]
