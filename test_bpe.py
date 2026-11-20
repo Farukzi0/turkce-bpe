@@ -1,4 +1,13 @@
-from bpe import *
+from bpe import (
+    on_parcalama,
+    kelime_sayilari,
+    ikilileri_say,
+    birlestir,
+    train,
+    encode,
+    decode,
+    Tokenizer,
+)
 def test_basit_cumle_kayipsiz():
     metin = "ev evler evde"
     assert "".join(on_parcalama(metin)) == metin
@@ -83,3 +92,16 @@ def test_tokenizer_sinifi():
     metinler = ["ev evler evde", "Merhaba 😄", "Ağaçlar, ışık ve İstanbul.", ""]
     for metin in metinler:
         assert tok.decode(tok.encode(metin)) == metin
+def test_kaydet_yukle(tmp_path):
+    dosya = tmp_path / "tokenizer.json"           # 1. Geçici bir dosya yolu
+
+    tok = Tokenizer()                              # 2. Orijinal tokenizer'ı eğit
+    tok.egit("ev ev evler evler evler evlerimiz evde evde", 6)
+    tok.kaydet(dosya)                              # 3. Dosyaya kaydet
+
+    yeni_tok = Tokenizer()                         # 4. Boş, yeni bir tokenizer oluştur
+    yeni_tok.yukle(dosya)                          # 5. Dosyadan yükle
+
+    # 6. İkisi aynı mı?
+    assert yeni_tok.birlestirmeler == tok.birlestirmeler
+    assert yeni_tok.encode("ev evler evde") == tok.encode("ev evler evde")

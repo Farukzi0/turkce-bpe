@@ -1,4 +1,5 @@
 import re 
+import json
 from collections import Counter
 ON_PARCALAMA_DESENI = re.compile(r" ?\S+|\s+(?!\S)|\s+")
 def on_parcalama(metin):
@@ -101,3 +102,24 @@ class Tokenizer:
     def decode(self, numaralar):
         tokenler = tokenlere_cevir(numaralar, self.vocab)
         return decode(tokenler)
+    def kaydet(self, dosya_yolu):
+        ikili_numaralar = [
+            [self.ters_vocab[sol], self.ters_vocab[sag]] for sol, sag in self.birlestirmeler
+        ]
+        with open(dosya_yolu, "w", encoding="utf-8") as f:
+            json.dump(ikili_numaralar, f)
+    def yukle(self, dosya_yolu):
+        with open(dosya_yolu, encoding="utf-8") as f:
+            ikili_numaralar = json.load(f)
+
+        vocab = {i: bytes([i]) for i in range(256)}
+        self.birlestirmeler = []
+
+        for sol_no, sag_no in ikili_numaralar:
+            sol = vocab[sol_no]
+            sag = vocab[sag_no]
+            self.birlestirmeler.append((sol, sag))
+            vocab[len(vocab)] = sol + sag     # Yeni token'ı bir sonraki numaraya ekle
+
+        self.vocab = vocab
+        self.ters_vocab = {token: numara for numara, token in self.vocab.items()}
