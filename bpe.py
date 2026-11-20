@@ -66,3 +66,38 @@ def encode(metin, birlestirmeler):
 
 def byte_parcala(parca):
     return tuple(bytes([b]) for b in parca.encode("utf-8"))
+
+def vocab_olustur(birlestirmeler):
+    vocab = {i: bytes([i]) for i in range(256)}   # 0–255: tek byte'lar
+
+    for sira, ikili in enumerate(birlestirmeler):
+        vocab[256 + sira] = ikili[0] + ikili[1]                           # 256 ve sonrası: birleştirmeler
+
+    return vocab
+
+def numaralara_cevir(tokenler, ters_vocab):
+    return [ters_vocab[token] for token in tokenler]
+
+
+def tokenlere_cevir(numaralar, vocab):
+    return [vocab[numara] for numara in numaralar]
+
+class Tokenizer:
+    def __init__(self):
+        # Eğitilmemiş, boş bir tokenizer
+        self.birlestirmeler = []
+        self.vocab = vocab_olustur(self.birlestirmeler)
+        self.ters_vocab = {token: numara for numara, token in self.vocab.items()}
+
+    def egit(self, metin, birlestirme_sayisi):
+        self.birlestirmeler = train(metin, birlestirme_sayisi)
+        self.vocab = vocab_olustur(self.birlestirmeler)
+        self.ters_vocab = {token: numara for numara, token in self.vocab.items()}
+
+    def encode(self, metin):
+        tokenler = encode(metin, self.birlestirmeler)
+        return numaralara_cevir(tokenler, self.ters_vocab)
+
+    def decode(self, numaralar):
+        tokenler = tokenlere_cevir(numaralar, self.vocab)
+        return decode(tokenler)

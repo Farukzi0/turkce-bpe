@@ -1,4 +1,4 @@
-from bpe import on_parcalama, kelime_sayilari, train, ikilileri_say, birlestir, kelimede_birlestir, encode, decode
+from bpe import *
 def test_basit_cumle_kayipsiz():
     metin = "ev evler evde"
     assert "".join(on_parcalama(metin)) == metin
@@ -71,3 +71,15 @@ def test_encode_decode_kayipsiz():
 def test_encode_ornek():
     birlestirmeler = train("ev ev evler evler evler evlerimiz evde evde", 6)
     assert encode("ev evler evde", birlestirmeler) == [b'ev', b' evler', b' evd', b'e']
+
+def test_tokenizer_sinifi():
+    tok = Tokenizer()
+    tok.egit("ev ev evler evler evler evlerimiz evde evde", 6)
+
+    # 1. Numaralar doğru mu?
+    assert tok.encode("ev evler evde") == [256, 260, 261, 101]
+
+    # 2. Kayıpsız mı?
+    metinler = ["ev evler evde", "Merhaba 😄", "Ağaçlar, ışık ve İstanbul.", ""]
+    for metin in metinler:
+        assert tok.decode(tok.encode(metin)) == metin
