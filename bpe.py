@@ -1,6 +1,7 @@
 import re 
 import json
 from collections import Counter
+from collections import defaultdict
 ON_PARCALAMA_DESENI = re.compile(r" ?\S+|\s+(?!\S)|\s+")
 def on_parcalama(metin):
     return ON_PARCALAMA_DESENI.findall(metin)
@@ -38,21 +39,6 @@ def birlestir(kelimeler, ikili):
         yeni_kelimeler[kelimede_birlestir(kelime, ikili)] = sayi
     return yeni_kelimeler
    
-#def train(metin, birlestirme_sayisi):
- #   kelimeler = kelime_sayilari(on_parcalama(metin))                      # 1. Parçala ve say (iki fonksiyonu iç içe kullan)
-  #  birlestirmeler = []
-#
- #   for _ in range(birlestirme_sayisi):
-  #      ikililer = ikilileri_say(kelimeler)                   # 2. İkilileri say
-#
- #       if not ikililer:                 # Birleştirecek ikili kalmadıysa
-  #          break
-#
- #       en_sik = max(ikililer, key=ikililer.get)   # 3. En sık ikiliyi bul
-  #      kelimeler = birlestir(kelimeler, en_sik)                  # 4a. Birleştir
-   #     birlestirmeler.append(en_sik)       # 4b. Kaydet
-#
- #   return birlestirmeler
 def train(metin, birlestirme_sayisi):
     kelimeler = kelime_sayilari(on_parcalama(metin))                      # 1. Parçala ve say (iki fonksiyonu iç içe kullan)
     birlestirmeler = []
@@ -66,6 +52,47 @@ def train(metin, birlestirme_sayisi):
         en_sik = max(ikililer, key=lambda ikili: (ikililer[ikili], ikili))
         kelimeler = birlestir(kelimeler, en_sik)                  # 4a. Birleştir
         birlestirmeler.append(en_sik)       # 4b. Kaydet
+
+    return birlestirmeler
+def train_hizli(metin, birlestirme_sayisi):
+    # 1. Hazırlık
+    kelime_sozlugu = kelime_sayilari(on_parcalama(metin))
+    kelimeler = list(kelime_sozlugu.keys())
+    sayilar = list(kelime_sozlugu.values())
+
+    ikili_sayilari = Counter()
+    dizin = defaultdict(set)
+
+    for idx, kelime in enumerate(kelimeler):
+        for ikili in zip(kelime, kelime[1:]):
+            ikili_sayilari[ikili] += sayilar[idx]
+            dizin[ikili].add(idx)
+
+    # 2. Birleştirme döngüsü
+    birlestirmeler = []
+    for _ in range(birlestirme_sayisi):
+        if not ikili_sayilari:
+            break
+        en_sik = max(ikili_sayilari, key=lambda ikili: (ikili_sayilari[ikili], ikili))
+        birlestirmeler.append(en_sik)
+
+        # 3. Sadece etkilenen kelimeler
+        for idx in list(dizin[en_sik]):
+            eski = kelimeler[idx]
+            sayi = sayilar[idx]
+
+            for ikili in zip(eski, eski[1:]):
+                ikili_sayilari[ikili] -= sayi      # (1)
+                if ikili_sayilari[ikili] == 0:
+                    del ikili_sayilari[ikili]
+                dizin[ikili].discard(idx)                # (2)
+
+            yeni = kelimede_birlestir(eski, en_sik)                          # (3)
+            kelimeler[idx] = yeni
+
+            for ikili in zip(yeni, yeni[1:]):
+                ikili_sayilari[ikili] += sayi    # (4)
+                dizin[ikili].add(idx)                # (5)
 
     return birlestirmeler
 def decode(tokenler):

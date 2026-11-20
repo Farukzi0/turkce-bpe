@@ -7,6 +7,7 @@ from bpe import (
     encode,
     decode,
     Tokenizer,
+    train_hizli,
 )
 def test_basit_cumle_kayipsiz():
     metin = "ev evler evde"
@@ -53,14 +54,15 @@ def test_train():
     metin = "ev ev evler evler evler evlerimiz evde evde"
     birlestirmeler = train(metin, 6)
     beklenen = [
-        (b"e", b"v"),
-        (b" ", b"ev"),
-        (b" ev", b"l"),
-        (b" evl", b"e"),
-        (b" evle", b"r"),
-        (b" ev", b"d")
-    ]
+     (b'e', b'v'),
+    (b' ', b'ev'),
+    (b'l', b'e'),
+    (b'le', b'r'),
+    (b' ev', b'ler'),
+    (b'd', b'e'),
+   ]
     assert birlestirmeler == beklenen 
+
 def test_encode_decode_kayipsiz():
     birlestirmeler = train("ev ev evler evler evler evlerimiz evde evde", 6)
 
@@ -79,14 +81,14 @@ def test_encode_decode_kayipsiz():
         assert decode(tokenler) == metin             # geri decode et ve karşılaştır
 def test_encode_ornek():
     birlestirmeler = train("ev ev evler evler evler evlerimiz evde evde", 6)
-    assert encode("ev evler evde", birlestirmeler) == [b'ev', b' evler', b' evd', b'e']
+    assert encode("ev evler evde", birlestirmeler) == [b'ev', b' evler', b' ev', b'de']
 
 def test_tokenizer_sinifi():
     tok = Tokenizer()
     tok.egit("ev ev evler evler evler evlerimiz evde evde", 6)
 
     # 1. Numaralar doğru mu?
-    assert tok.encode("ev evler evde") == [256, 260, 261, 101]
+    assert tok.encode("ev evler evde") == [256, 260, 257, 261]
 
     # 2. Kayıpsız mı?
     metinler = ["ev evler evde", "Merhaba 😄", "Ağaçlar, ışık ve İstanbul.", ""]
@@ -105,3 +107,11 @@ def test_kaydet_yukle(tmp_path):
     # 6. İkisi aynı mı?
     assert yeni_tok.birlestirmeler == tok.birlestirmeler
     assert yeni_tok.encode("ev evler evde") == tok.encode("ev evler evde")
+def test_train_hizli_ayni_sonuc():
+    metinler = [
+        "ev ev evler evler evler evlerimiz evde evde",
+        "aaaa aaaa aa bbb",
+        "Ağaçlar, ışık ve İstanbul. Merhaba 😄",
+    ]
+    for metin in metinler:
+        assert train_hizli(metin, 20) == train(metin, 20)
