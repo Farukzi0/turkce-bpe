@@ -14,9 +14,9 @@ def test_bos_metin():
 def test_kelime_sayilari():
     parcalar = ["ev", " ev", " evler", " evler"]
     beklenen = {
-       ('e', 'v'): 1,
-        (' ', 'e', 'v'): 1, 
-        (' ', 'e', 'v', 'l', 'e', 'r'): 2
+       (b'e', b'v'): 1,
+        (b' ', b'e', b'v'): 1, 
+        (b' ', b'e', b'v', b'l', b'e', b'r'): 2
     }
     assert kelime_sayilari(parcalar) == beklenen
 def test_ikilileri_say():
@@ -24,9 +24,9 @@ def test_ikilileri_say():
     kelimeler = kelime_sayilari(on_parcalama(metin))
     ikililer = ikilileri_say(kelimeler)
 
-    assert ikililer[("e", "v")] == 8
-    assert ikililer[(" ", "e")] == 7
-    assert ikililer[("v", "l")] == 4
+    assert ikililer[(b'e', b'v')] == 8
+    assert ikililer[(b' ', b'e')] == 7
+    assert ikililer[(b'v', b'l')] == 4
 
 def test_birlestir_basit():
     kelimeler = {(" ", "e", "v", "l", "e", "r"): 3}
@@ -44,18 +44,20 @@ def test_train():
     metin = "ev ev evler evler evler evlerimiz evde evde"
     birlestirmeler = train(metin, 6)
     beklenen = [
-        ("e", "v"),
-        (" ", "ev"),
-        (" ev", "l"),
-        (" evl", "e"),
-        (" evle", "r"),
-        (" ev", "d")
+        (b"e", b"v"),
+        (b" ", b"ev"),
+        (b" ev", b"l"),
+        (b" evl", b"e"),
+        (b" evle", b"r"),
+        (b" ev", b"d")
     ]
     assert birlestirmeler == beklenen 
 def test_encode_decode_kayipsiz():
     birlestirmeler = train("ev ev evler evler evler evlerimiz evde evde", 6)
 
     metinler = [
+        "Merhaba 😄",
+        "中文 ve Türkçe",
         "ev ev evler evler evler evlerimiz evde evde",
         "kediler bahçede",
         "Ağaçlar, ışık ve İstanbul.",
@@ -68,4 +70,4 @@ def test_encode_decode_kayipsiz():
         assert decode(tokenler) == metin             # geri decode et ve karşılaştır
 def test_encode_ornek():
     birlestirmeler = train("ev ev evler evler evler evlerimiz evde evde", 6)
-    assert encode("ev evler evde", birlestirmeler) == ['ev', ' evler', ' evd', 'e']
+    assert encode("ev evler evde", birlestirmeler) == [b'ev', b' evler', b' evd', b'e']

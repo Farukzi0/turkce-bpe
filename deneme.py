@@ -1,5 +1,4 @@
-from bpe import encode, decode, train
+from bpe import byte_parcala
 
-birlestirmeler = train("ev ev evler evler evler evlerimiz evde evde", 6)
-print(encode("ev evler evde", birlestirmeler))
-print(encode(" kediler", birlestirmeler))
+print(byte_parcala(" ev"))
+print(byte_parcala("ğ"))

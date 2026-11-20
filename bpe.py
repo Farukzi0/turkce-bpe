@@ -8,7 +8,7 @@ def kelime_sayilari(parcalar):
     sonuc = {}               
 
     for parca, sayi in sayac.items():
-        sonuc[tuple(parca)] = sayi
+        sonuc[byte_parcala(parca)] = sayi
     return sonuc
 def ikilileri_say(kelimeler):
     sayac = Counter()   # Boş bir sayaç
@@ -53,13 +53,16 @@ def train(metin, birlestirme_sayisi):
 
     return birlestirmeler
 def decode(tokenler):
-    return "".join(tokenler)
+    return b"".join(tokenler).decode("utf-8")
 
 def encode(metin, birlestirmeler):
     tokenler = []
     for parca in on_parcalama(metin):
-        kelime = tuple(parca)
+        kelime = byte_parcala(parca)
         for ikili in birlestirmeler:
             kelime = kelimede_birlestir(kelime, ikili)
         tokenler.extend(kelime)
     return tokenler   
+
+def byte_parcala(parca):
+    return tuple(bytes([b]) for b in parca.encode("utf-8"))

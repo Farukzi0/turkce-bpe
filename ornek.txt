@@ -1,0 +1,44 @@
+1.1 İşletim sistemi ne iş yapar?
+
+İşletim sistemi (OS), donanımı yöneten ve kullanıcı ile donanım arasında aracılık yapan programdır. Donanım tek başına kullanılması çok zor bir şeydir; OS bu zorluğu gizler ve kaynakları (CPU zamanı, bellek, disk, I/O cihazları) programlar arasında paylaştırır.
+
+Bir bilgisayar sistemi 4 bileşenden oluşur:
+
+    Donanım — CPU, bellek, I/O cihazları; temel kaynakları sağlar.
+
+    İşletim sistemi — kaynakların kullanımını koordine eder.
+
+    Uygulama programları — kelime işlemci, derleyici, tarayıcı; kaynakların kullanıcı problemine nasıl uygulanacağını belirler.
+
+    Kullanıcılar — insanlar, makineler veya başka bilgisayarlar.
+
+OS'e iki açıdan bakılır:
+
+    Kullanıcı açısından: Kişisel bilgisayarda OS kolay kullanım için tasarlanır; kaynak paylaşımı ikinci plandadır. Çok kullanıcının bağlandığı ana bilgisayarda ise amaç kaynak kullanım oranını maksimize etmektir. Sunucuda verimlilik, mobil/istemcide kullanılabilirlik öne çıkar.
+
+    Sistem açısından: OS bir kaynak yöneticisi (resource allocator) ve kontrol programıdır — kaynakları planlar, programları ve I/O cihazlarını denetler, hatalı kullanımı önler.
+
+Tanım: Yaygın tanıma göre OS, bilgisayarda sürekli çalışan programdır ve buna kernel (çekirdek) denir. Mobil OS'ler (iOS, Android) kernel'a ek olarak middleware içerir: uygulama geliştiricilere veritabanı, multimedya, grafik gibi hazır servisler sunan framework katmanı.
+1.2 Bilgisayar sistemi organizasyonu
+
+Genel yapı: Bir veya daha fazla CPU ve cihaz denetleyicileri (device controller) ortak bir bus üzerinden paylaşılmış belleğe bağlıdır. CPU ve denetleyiciler eş zamanlı çalışır ve belleğe aynı anda erişmek isteyebilir; bunu bellek denetleyicisi düzenler.
+
+Açılış (boot) süreci:
+
+    Bilgisayar açılınca bootstrap programı çalışır. Basit bir programdır, ROM veya EEPROM'da saklanır; bu tür programlara firmware denir.
+
+    Bootstrap, CPU register'larını, cihaz denetleyicilerini ve bellek içeriğini başlatır.
+
+    Kernel'ın diskteki yerini bulur ve kernel'ı belleğe yükler.
+
+    Kernel dışındaki bazı servisleri sistem programları / daemon'lar sağlar. UNIX'te ilk süreç init'tir; birçok daemon'ı başlatır. Bundan sonra sistem tamamen açılmıştır.
+
+    OS artık bir olay (event) olmasını bekler.
+
+Interrupt (kesme): Olaylar OS'e interrupt ile bildirilir.
+
+    Donanım CPU'ya bir sinyal göndererek interrupt üretir (ör. klavyeye basıldı, disk okuması bitti).
+
+    Yazılım bir system call çalıştırarak interrupt üretir (buna trap da denir).
+
+CPU interrupt alınca: o anki işini keser → interrupt'a karşılık gelen interrupt service routine (ISR)'nin başlangıç adresine atlar → rutin bitince kaldığı yere döner. ISR adresleri, belleğin en başında (0–100 arası adresler) tutulan interrupt vector adlı bir pointer tablosunda saklanır; her cihazın kendi girişi vardır. Kesilen işe geri dönebilmek için o anki komut adresi ve register değerleri stack'e kaydedilir (slaytta bu kaydetme işi "context switch" olarak geçer).
