@@ -17,4 +17,4 @@ tok.egit(egitim, 10_000)
 print(f"Eğitim süresi: {time.perf_counter() - baslangic:.1f} saniye")
 
 tok.kaydet("tr_10k.json")
-print("Kaydedildi: tr_10k.json")
+print("Kaydedildi: tr_10k_v2.json")
