@@ -1,10 +1,22 @@
-import time
-import bpe
+import regex
 
-with open("wiki_tr.txt", encoding="utf-8") as f:
-    metin = f.read()   # 2 milyon karakterin tamamı
+DESEN = regex.compile(r"'\p{L}+| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+")
 
-baslangic = time.perf_counter()
-tok = bpe.Tokenizer()
-tok.birlestirmeler = bpe.train_hizli(metin, 5000)
-print(f"5000 birleştirme: {time.perf_counter() - baslangic:.1f} saniye")
+ornekler = [
+    (" kullanılmıştır.", [" kullanılmıştır", "."]),
+    (" sistemi,",        [" sistemi", ","]),
+    (" İstanbul'da",     [" İstanbul", "'da"]),
+    (" 1923'te",         [" 1923", "'te"]),
+    ("ev  evler\nevde ", None),   # Sadece kayıpsızlık kontrolü
+]
+
+for metin, beklenen in ornekler:
+    sonuc = DESEN.findall(metin)
+    kayipsiz = "".join(sonuc) == metin
+    dogru = (beklenen is None) or (sonuc == beklenen)
+    durum = "✅" if (kayipsiz and dogru) else "❌"
+    print(f"{durum} {metin!r} → {sonuc}")
+    if not kayipsiz:
+        print("    Kayıp var! Birleştirince metin geri gelmiyor.")
+    if not dogru:
+        print(f"    Beklenen: {beklenen}")

@@ -1,9 +1,9 @@
-import re 
+import regex
 import json
 import heapq
 from collections import Counter
 from collections import defaultdict
-ON_PARCALAMA_DESENI = re.compile(r" ?\S+|\s+(?!\S)|\s+")
+ON_PARCALAMA_DESENI = regex.compile(r"'\p{L}+| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+")
 def on_parcalama(metin):
     return ON_PARCALAMA_DESENI.findall(metin)
 def kelime_sayilari(parcalar):

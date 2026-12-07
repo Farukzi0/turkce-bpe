@@ -115,3 +115,12 @@ def test_train_hizli_ayni_sonuc():
     ]
     for metin in metinler:
         assert train_hizli(metin, 20) == train(metin, 20)
+def test_on_parcalama_noktalama():
+    ornekler = [
+        (" kullanılmıştır.", [" kullanılmıştır", "."]),
+        (" sistemi,",        [" sistemi", ","]),
+        (" İstanbul'da",     [" İstanbul", "'da"]),
+        (" 1923'te",         [" 1923", "'te"]),
+    ]
+    for metin, beklenen in ornekler:
+        assert on_parcalama(metin) == beklenen
