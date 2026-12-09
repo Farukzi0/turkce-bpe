@@ -187,4 +187,11 @@ class Tokenizer:
     def _rehberi_tamamla(self):
         self.son_id = len(self.vocab)                  
         self.vocab[self.son_id] = b"<|son|>"           
-        self.ters_vocab = {token: numara for numara, token in self.vocab.items()}   
+        self.ters_vocab = {token: numara for numara, token in self.vocab.items()}  
+    def encode_belgeler(self, belgeler):
+        numaralar = []
+        for belge in belgeler:
+            tokenler = self.encode(belge)
+            tokenler.append(self.son_id)  
+            numaralar.extend(tokenler)
+        return numaralar

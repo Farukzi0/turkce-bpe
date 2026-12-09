@@ -124,3 +124,26 @@ def test_on_parcalama_noktalama():
     ]
     for metin, beklenen in ornekler:
         assert on_parcalama(metin) == beklenen
+
+def test_encode_belgeler():
+    tok = Tokenizer()
+    tok.egit("ev ev evler evler evler evlerimiz evde evde", 6)
+
+    belgeler = [
+        "ev evler evde",
+        "Merhaba 😄",
+        "Ağaçlar, ışık ve İstanbul.",
+    ]
+
+    numaralar = tok.encode_belgeler(belgeler)
+
+    assert numaralar[-1] == tok.son_id
+
+  
+    toplam_uzunluk = sum(len(tok.encode(belge)) for belge in belgeler)
+    assert len(numaralar) == toplam_uzunluk + len(belgeler)
+
+    son_id = tok.son_id
+    son_id_sayisi = numaralar.count(son_id)
+    assert son_id_sayisi == len(belgeler)  # Her belge için
+    assert tok.decode(numaralar) == "ev evler evde<|son|>Merhaba 😄<|son|>Ağaçlar, ışık ve İstanbul.<|son|>"
