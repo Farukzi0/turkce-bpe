@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Sanal ortam
+.venv/
+venv/
+
+# Test / araç önbellekleri
+.pytest_cache/
+
+# Veri (scripts/veri_indir.py ve scripts/egit_tr.py ile yeniden üretilebilir)
+data/
+
+# Editör / işletim sistemi
+.vscode/
+.idea/
+.DS_Store

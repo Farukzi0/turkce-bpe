@@ -1,23 +1,25 @@
-import bpe
+from pathlib import Path
 
-tok = bpe.Tokenizer()
-tok.yukle("tr_10k.json")
+from turkce_bpe import Tokenizer
+
+KOK = Path(__file__).resolve().parent.parent
+
+tok = Tokenizer()
+tok.yukle(KOK / "modeller" / "tr_10k.json")
+
 
 def goster(token):
     return token.decode("utf-8", errors="replace")
 
-# 1. İlk 30 birleştirme
 print("=== İlk 30 token ===")
 for numara in range(256, 286):
     print(numara, repr(goster(tok.vocab[numara])))
 
-# 2. En uzun 20 token
 print("\n=== En uzun 20 token ===")
 en_uzunlar = sorted(tok.vocab.values(), key=len, reverse=True)[:20]
 for token in en_uzunlar:
     print(repr(goster(token)))
 
-# 3. Örnek cümleler nasıl bölünüyor?
 print("\n=== Örnek bölmeler ===")
 cumleler = [
     "Evlerimizden çıkamadığımız günleri unutmayacağız.",
