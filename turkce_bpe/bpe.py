@@ -170,8 +170,9 @@ class Tokenizer:
         self._rehberi_tamamla()
 
     def encode(self, metin):
-        # Metni öğrenilen birleştirmelerle tokenlere böler ve token numaralarının listesini döndürür.
-        tokenler = encode(metin, self.birlestirmeler)
+        tokenler = []
+        for parca in on_parcalama(metin):                 # (1) Metni ön parçalara ayır
+            tokenler.extend(self._parcayi_kodla(parca))   # (2) Dönen token'ları listeye ekle
         return numaralara_cevir(tokenler, self.ters_vocab)
 
     def decode(self, numaralar):
@@ -219,6 +220,30 @@ class Tokenizer:
     def _rehberi_tamamla(self):
         # Sözlüğün sonuna özel <|son|> tokenini ekler ve encode için gereken
         # ters sözlüğü (token byte'ları -> numara) oluşturur.
+        self.onbellek = {}
+        self.sira = {ikili: sira for sira, ikili in enumerate(self.birlestirmeler)}
         self.son_id = len(self.vocab)
         self.vocab[self.son_id] = b"<|son|>"
         self.ters_vocab = {token: numara for numara, token in self.vocab.items()}
+
+    def _parcayi_kodla(self, parca):
+        if parca in self.onbellek:                  
+            return self.onbellek[parca]             
+
+        kelime = byte_parcala(parca)
+        while True:
+            # Kelimedeki, tabloda olan ikilileri bul
+            adaylar = [ikili for ikili in zip(kelime, kelime[1:]) if ikili in self.sira]
+
+            # Tabloda olan ikili kalmadıysa dur
+            if not adaylar:
+                break
+
+            # En erken öğrenileni seç
+            en_erken = min(adaylar, key=lambda ikili: self.sira[ikili])
+
+            # Birleştir
+            kelime = kelimede_birlestir(kelime, en_erken)
+
+        self.onbellek[parca] = kelime               
+        return kelime
