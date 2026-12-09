@@ -149,12 +149,12 @@ class Tokenizer:
         # Eğitilmemiş, boş bir tokenizer
         self.birlestirmeler = []
         self.vocab = vocab_olustur(self.birlestirmeler)
-        self.ters_vocab = {token: numara for numara, token in self.vocab.items()}
+        self._rehberi_tamamla()
 
     def egit(self, metin, birlestirme_sayisi):
         self.birlestirmeler = train_hizli(metin, birlestirme_sayisi)
         self.vocab = vocab_olustur(self.birlestirmeler)
-        self.ters_vocab = {token: numara for numara, token in self.vocab.items()}
+        self._rehberi_tamamla()
 
     def encode(self, metin):
         tokenler = encode(metin, self.birlestirmeler)
@@ -180,7 +180,11 @@ class Tokenizer:
             sol = vocab[sol_no]
             sag = vocab[sag_no]
             self.birlestirmeler.append((sol, sag))
-            vocab[len(vocab)] = sol + sag     # Yeni token'ı bir sonraki numaraya ekle
+            vocab[len(vocab)] = sol + sag     
 
         self.vocab = vocab
-        self.ters_vocab = {token: numara for numara, token in self.vocab.items()}
+        self._rehberi_tamamla()
+    def _rehberi_tamamla(self):
+        self.son_id = len(self.vocab)                  
+        self.vocab[self.son_id] = b"<|son|>"           
+        self.ters_vocab = {token: numara for numara, token in self.vocab.items()}   
